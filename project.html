@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FeedForward — Share Food, Spread Hope</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y:#FFC300; --y2:#FFD60A; --y3:#fff3b0;
+  --ora:#FF6B35; --ora2:#ff8c42;
+  --red:#e63946; --green:#2ec4b6; --green2:#06d6a0;
+  --ink:#1a1208; --dark:#2b2005; --mid:#6b5a3e;
+  --light:#fff8e7; --white:#ffffff;
+  --border:#ffe082; --card:#ffffff;
+  --shadow:0 6px 30px rgba(255,195,0,0.18);
+  --shadow2:0 12px 48px rgba(255,107,53,0.22);
+  --r:16px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--white);color:var(--ink);font-family:'Nunito',sans-serif;overflow-x:hidden;}
+
+/* ── CURSOR ── */
+.cur{width:14px;height:14px;background:var(--ora);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:multiply;transition:width .15s,height .15s;}
+.cur-ring{width:40px;height:40px;border:2px solid var(--y);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.6;}
+
+/* ── PAGES ── */
+.page{display:none;}
+.page.active{display:block;}
+
+/* ══════════════ NAV ══════════════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:600;background:var(--white);box-shadow:0 2px 20px rgba(0,0,0,0.08);height:70px;display:flex;align-items:center;padding:0 2.5rem;gap:1.5rem;transition:box-shadow .3s;}
+.nav-logo{display:flex;align-items:center;gap:.5rem;cursor:pointer;text-decoration:none;}
+.logo-icon{background:var(--y);border-radius:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 4px 12px rgba(255,195,0,0.4);animation:logoBounce 3s ease-in-out infinite;}
+@keyframes logoBounce{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-4px) rotate(-5deg);}}
+.logo-txt{font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:800;color:var(--ink);}
+.logo-txt span{color:var(--ora);}
+.nav-location{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--mid);cursor:pointer;transition:color .2s;margin-left:.5rem;}
+.nav-location:hover{color:var(--ora);}
+.nav-location strong{color:var(--ink);}
+.nav-spacer{flex:1;}
+.nav-search{display:flex;align-items:center;gap:.5rem;background:var(--light);border:1.5px solid var(--border);border-radius:50px;padding:.45rem 1.2rem;cursor:pointer;font-size:.85rem;font-weight:600;color:var(--mid);transition:all .2s;}
+.nav-search:hover{border-color:var(--y);color:var(--ora);}
+.nav-links{display:flex;align-items:center;gap:.5rem;}
+.nav-btn{background:none;border:none;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;padding:.5rem 1rem;border-radius:10px;transition:all .2s;color:var(--mid);}
+.nav-btn:hover{background:var(--light);color:var(--ora);}
+.nav-btn-outline{background:none;border:2px solid var(--ora);color:var(--ora);padding:.45rem 1.2rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .25s;}
+.nav-btn-outline:hover{background:var(--ora);color:#fff;transform:translateY(-1px);}
+.nav-btn-fill{background:var(--ora);color:#fff;border:none;padding:.5rem 1.4rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .25s;box-shadow:0 4px 14px rgba(255,107,53,0.35);}
+.nav-btn-fill:hover{background:#e55a25;transform:translateY(-1px);box-shadow:0 6px 20px rgba(255,107,53,0.45);}
+.user-pill{display:flex;align-items:center;gap:.6rem;background:var(--light);border:2px solid var(--border);padding:.35rem 1rem .35rem .4rem;border-radius:50px;cursor:pointer;transition:all .2s;}
+.user-pill:hover{border-color:var(--y);}
+.uav{width:30px;height:30px;background:var(--y);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:var(--ink);}
+.uname{font-size:.82rem;font-weight:700;color:var(--ink);}
+.notif-btn{width:40px;height:40px;background:var(--light);border:1.5px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:all .2s;font-size:1.1rem;}
+.notif-btn:hover{background:var(--y3);border-color:var(--y);}
+.notif-dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;background:var(--red);border-radius:50%;border:2px solid #fff;animation:pulseRed 2s infinite;}
+@keyframes pulseRed{0%,100%{box-shadow:0 0 0 0 rgba(230,57,70,0.4);}50%{box-shadow:0 0 0 5px rgba(230,57,70,0);}}
+
+/* ══════════════ HERO ══════════════ */
+.hero{min-height:100vh;background:var(--y);padding-top:70px;position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;align-items:center;}
+
+/* Animated blob bg */
+.hero-blob1{position:absolute;width:500px;height:500px;background:rgba(255,107,53,0.18);border-radius:50%;top:-100px;right:30%;animation:blobFloat1 8s ease-in-out infinite;pointer-events:none;}
+.hero-blob2{position:absolute;width:300px;height:300px;background:rgba(255,255,255,0.1);border-radius:50%;bottom:50px;left:10%;animation:blobFloat2 6s ease-in-out infinite 1s;pointer-events:none;}
+.hero-blob3{position:absolute;width:200px;height:200px;background:rgba(255,195,0,0.3);border-radius:50%;top:30%;right:5%;animation:blobFloat1 7s ease-in-out infinite .5s;pointer-events:none;}
+@keyframes blobFloat1{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-20px) scale(1.05);}66%{transform:translate(-20px,15px) scale(.97);}}
+@keyframes blobFloat2{0%,100%{transform:translate(0,0);}50%{transform:translate(15px,-25px);}}
+
+/* Floating food emojis */
+.food-float{position:absolute;font-size:2.5rem;animation:foodFloat 5s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.15));}
+.ff1{top:12%;left:5%;animation-delay:0s;}
+.ff2{top:20%;right:52%;animation-delay:1.2s;font-size:2rem;}
+.ff3{bottom:20%;left:8%;animation-delay:.7s;font-size:1.8rem;}
+.ff4{top:60%;right:53%;animation-delay:2s;font-size:2.2rem;}
+@keyframes foodFloat{0%,100%{transform:translateY(0) rotate(0deg);}25%{transform:translateY(-18px) rotate(8deg);}75%{transform:translateY(8px) rotate(-5deg);}}
+
+.hero-left{padding:4rem 3rem 4rem 6rem;position:relative;z-index:2;}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,0.9);border-radius:50px;padding:.35rem 1rem;font-size:.78rem;font-weight:800;color:var(--ora);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.5rem;box-shadow:0 4px 14px rgba(0,0,0,0.08);animation:slideInLeft .6s ease .2s both;}
+.hero-h1{font-family:'Poppins',sans-serif;font-size:clamp(2.8rem,5vw,5rem);font-weight:900;color:var(--ink);line-height:1.05;margin-bottom:1.25rem;animation:slideInLeft .6s ease .35s both;}
+.hero-h1 span{color:var(--white);text-shadow:0 3px 20px rgba(255,107,53,0.4);}
+.hero-sub{font-size:1.05rem;color:var(--dark);opacity:.8;max-width:460px;line-height:1.7;margin-bottom:2.5rem;animation:slideInLeft .6s ease .5s both;}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:translateX(0);}}
+
+/* Search bar like FoodWagon */
+.hero-search-card{background:var(--white);border-radius:20px;padding:1.5rem 1.75rem;box-shadow:0 12px 48px rgba(0,0,0,0.14);max-width:520px;animation:slideInLeft .6s ease .65s both;}
+.search-tabs{display:flex;gap:.5rem;margin-bottom:1.25rem;}
+.stab{display:flex;align-items:center;gap:.5rem;padding:.5rem 1.1rem;border-radius:50px;font-size:.85rem;font-weight:700;cursor:pointer;border:none;font-family:'Nunito',sans-serif;transition:all .2s;}
+.stab.active{background:var(--y3);color:var(--ora);border:1.5px solid var(--y);}
+.stab.inactive{background:none;color:var(--mid);border:1.5px solid transparent;}
+.stab:hover{background:var(--y3);}
+.search-row{display:flex;gap:.75rem;align-items:center;}
+.search-input-wrap{flex:1;display:flex;align-items:center;gap:.6rem;background:var(--light);border:1.5px solid var(--border);border-radius:12px;padding:.75rem 1rem;}
+.search-input-wrap input{border:none;background:none;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;color:var(--ink);outline:none;width:100%;}
+.search-input-wrap input::placeholder{color:#bba;}
+.btn-find{background:var(--ora);color:#fff;border:none;padding:.75rem 1.5rem;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:.5rem;white-space:nowrap;transition:all .25s;box-shadow:0 4px 16px rgba(255,107,53,0.4);}
+.btn-find:hover{background:#e55a25;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,53,0.5);}
+
+.hero-trust{display:flex;align-items:center;gap:1rem;margin-top:1.5rem;animation:slideInLeft .6s ease .8s both;}
+.trust-avas{display:flex;}
+.trust-ava{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--white);background:var(--y3);display:flex;align-items:center;justify-content:center;font-size:.8rem;margin-left:-8px;}
+.trust-ava:first-child{margin-left:0;}
+.trust-txt{font-size:.82rem;font-weight:700;color:var(--dark);}
+
+/* Hero right — big animated food visual */
+.hero-right{display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;z-index:2;animation:slideInRight .8s ease .4s both;}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+.hero-plate{position:relative;width:380px;height:380px;}
+.plate-ring{position:absolute;inset:0;border-radius:50%;animation:spin 20s linear infinite;}
+.plate-ring svg{width:100%;height:100%;}
+.plate-center{position:absolute;inset:30px;border-radius:50%;background:var(--white);box-shadow:0 20px 60px rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-size:6rem;animation:platePulse 3s ease-in-out infinite;overflow:hidden;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes platePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+.plate-badge{position:absolute;background:var(--white);border-radius:14px;padding:.6rem 1rem;box-shadow:0 6px 24px rgba(0,0,0,0.14);display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:700;white-space:nowrap;animation:badgePop .5s cubic-bezier(0.34,1.56,0.64,1) both;}
+.pb1{top:10px;right:-20px;animation-delay:.9s;}
+.pb2{bottom:50px;left:-30px;animation-delay:1.2s;}
+.pb3{top:50%;right:-40px;animation-delay:1.5s;}
+@keyframes badgePop{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
+.pb-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ══════ MARQUEE ══════ */
+.marquee-wrap{background:var(--ora);padding:.9rem 0;overflow:hidden;}
+.marquee-inner{display:flex;gap:2.5rem;animation:marquee 18s linear infinite;width:max-content;}
+.marquee-inner:hover{animation-play-state:paused;}
+.mi{display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:700;color:rgba(255,255,255,0.85);flex-shrink:0;}
+.mi span{font-size:1.1rem;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ══════ STATS ══════ */
+.stats-row{background:var(--white);display:grid;grid-template-columns:repeat(5,1fr);border-bottom:2px solid var(--y3);}
+.stat-item{padding:1.75rem 1rem;text-align:center;border-right:1px solid var(--y3);transition:background .25s;cursor:default;}
+.stat-item:last-child{border-right:none;}
+.stat-item:hover{background:var(--y3);}
+.sn{font-family:'Poppins',sans-serif;font-size:2.2rem;font-weight:900;color:var(--ora);line-height:1;animation:countUp .8s ease both;}
+.sl{font-size:.75rem;font-weight:700;color:var(--mid);margin-top:.25rem;text-transform:uppercase;letter-spacing:.06em;}
+
+/* ══════ SECTION CHROME ══════ */
+.section{max-width:1200px;margin:0 auto;padding:5rem 2.5rem;}
+.sec-badge{display:inline-flex;align-items:center;gap:.4rem;background:var(--y3);color:var(--ora);padding:.3rem .9rem;border-radius:50px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;}
+.sec-h2{font-family:'Poppins',sans-serif;font-size:clamp(1.8rem,3vw,2.8rem);font-weight:800;color:var(--ink);line-height:1.15;margin-bottom:.75rem;}
+.sec-sub{font-size:.95rem;color:var(--mid);line-height:1.7;max-width:500px;}
+.bg-y{background:var(--y);}
+.bg-light{background:var(--light);}
+.bg-white{background:var(--white);}
+
+/* ══════ FOOD CARDS ══════ */
+.filter-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:2rem;}
+.filter-lbl{font-size:.78rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.06em;margin-right:.25rem;}
+.chip{padding:.45rem 1.1rem;border:2px solid var(--border);background:var(--white);color:var(--mid);border-radius:50px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Nunito',sans-serif;}
+.chip:hover{border-color:var(--y);color:var(--ora);}
+.chip.active{background:var(--y);border-color:var(--y);color:var(--ink);}
+
+.food-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;}
+.food-card{background:var(--white);border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.07);border:2px solid transparent;transition:all .3s cubic-bezier(0.34,1.3,0.64,1);position:relative;animation:cardIn .5s ease both;}
+.food-card:hover{transform:translateY(-8px) scale(1.01);box-shadow:0 16px 48px rgba(255,107,53,0.18);border-color:var(--y);}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* Card image area */
+.card-img{height:180px;background:linear-gradient(135deg,var(--y3),var(--y));display:flex;align-items:center;justify-content:center;font-size:4.5rem;position:relative;overflow:hidden;transition:transform .4s;}
+.food-card:hover .card-img{transform:scale(1.05);}
+.card-img-photo{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+.card-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,0.25) 100%);}
+.card-badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:.3rem;}
+.badge{padding:.22rem .65rem;border-radius:50px;font-size:.66rem;font-weight:800;letter-spacing:.04em;}
+.badge-fresh{background:#06d6a0;color:#fff;}
+.badge-urgent{background:var(--red);color:#fff;animation:urgentPulse 1.5s ease-in-out infinite;}
+@keyframes urgentPulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.badge-veg{background:#2ec4b6;color:#fff;}
+.badge-nv{background:var(--ora);color:#fff;}
+.badge-mixed{background:var(--y);color:var(--ink);}
+.card-time-ago{position:absolute;top:10px;right:10px;background:rgba(0,0,0,0.55);color:#fff;border-radius:50px;padding:.2rem .65rem;font-size:.68rem;font-weight:700;}
+
+.card-body{padding:1.25rem;}
+.card-name{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:.3rem;color:var(--ink);}
+.card-donor{font-size:.8rem;color:var(--mid);margin-bottom:.75rem;display:flex;align-items:center;gap:.3rem;}
+.card-meta-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem;}
+.meta-chip{background:var(--light);border:1px solid var(--border);border-radius:8px;padding:.25rem .6rem;font-size:.74rem;font-weight:700;color:var(--mid);display:flex;align-items:center;gap:.3rem;}
+.card-footer{display:flex;gap:.6rem;padding:0 1.25rem 1.25rem;}
+.btn-claim{flex:1;background:var(--ora);color:#fff;border:none;padding:.7rem;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:800;cursor:pointer;transition:all .25s;box-shadow:0 4px 14px rgba(255,107,53,0.3);}
+.btn-claim:hover{background:#e55a25;transform:translateY(-2px);}
+.btn-claim:disabled{background:#ddd;color:#999;cursor:not-allowed;box-shadow:none;transform:none;}
+.btn-detail{background:var(--light);color:var(--mid);border:2px solid var(--border);padding:.7rem 1rem;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-detail:hover{border-color:var(--y);color:var(--ora);}
+.claimed-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.88);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .3s;}
+.food-card.claimed .claimed-overlay{opacity:1;pointer-events:all;}
+
+/* ══════ HOW IT WORKS ══════ */
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-top:3rem;}
+.step-card{background:var(--white);border-radius:20px;padding:2rem 1.5rem;text-align:center;position:relative;border:2px solid var(--y3);transition:all .35s cubic-bezier(0.34,1.3,0.64,1);cursor:default;}
+.step-card:hover{transform:translateY(-8px);border-color:var(--y);box-shadow:0 12px 40px rgba(255,195,0,0.25);}
+.step-ico-wrap{width:60px;height:60px;background:var(--y);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1.25rem;box-shadow:0 6px 18px rgba(255,195,0,0.4);transition:transform .3s;}
+.step-card:hover .step-ico-wrap{transform:rotate(-8deg) scale(1.1);}
+.step-num{position:absolute;top:14px;right:18px;font-family:'Poppins',sans-serif;font-size:4.5rem;font-weight:900;color:rgba(255,195,0,0.12);line-height:1;}
+.step-title{font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.4rem;color:var(--ink);}
+.step-desc{font-size:.82rem;color:var(--mid);line-height:1.6;}
+
+/* ══════ DONATE FORM — MULTI-STEP ══════ */
+.donate-bg{background:var(--light);border-top:3px solid var(--y);border-bottom:3px solid var(--y);}
+.donate-wrap{max-width:860px;margin:0 auto;padding:5rem 2rem;}
+.donate-h{text-align:center;margin-bottom:3rem;}
+
+/* Step progress */
+.step-progress{display:flex;align-items:center;justify-content:center;margin-bottom:2.5rem;gap:0;}
+.sp-step{display:flex;flex-direction:column;align-items:center;gap:.35rem;position:relative;}
+.sp-circle{width:40px;height:40px;border-radius:50%;border:3px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;color:var(--mid);transition:all .3s;z-index:1;}
+.sp-step.active .sp-circle{border-color:var(--ora);background:var(--ora);color:#fff;box-shadow:0 0 0 4px rgba(255,107,53,0.2);}
+.sp-step.done .sp-circle{border-color:var(--green2);background:var(--green2);color:#fff;}
+.sp-lbl{font-size:.7rem;font-weight:700;color:var(--mid);text-align:center;white-space:nowrap;}
+.sp-step.active .sp-lbl{color:var(--ora);}
+.sp-step.done .sp-lbl{color:var(--green2);}
+.sp-line{flex:1;height:3px;background:var(--border);margin:0 .25rem;margin-bottom:1.4rem;transition:background .3s;min-width:40px;}
+.sp-line.done{background:var(--green2);}
+
+/* Form card */
+.form-panel{background:var(--white);border-radius:24px;padding:2.5rem;box-shadow:0 8px 40px rgba(255,195,0,0.12);border:2px solid var(--y3);display:none;}
+.form-panel.active{display:block;animation:panelIn .4s ease both;}
+@keyframes panelIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.form-panel-title{font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:800;color:var(--ink);margin-bottom:.35rem;}
+.form-panel-sub{font-size:.875rem;color:var(--mid);margin-bottom:1.75rem;}
+.fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem;}
+.fg label{font-size:.73rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;}
+.fg input,.fg select,.fg textarea{background:var(--light);border:2px solid var(--border);color:var(--ink);padding:.8rem 1rem;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;transition:all .2s;outline:none;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,195,0,0.15);}
+.fg textarea{resize:vertical;min-height:90px;}
+.fg select{cursor:pointer;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-row.three{grid-template-columns:1fr 1fr 1fr;}
+
+/* Type selector */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;}
+.type-opt{background:var(--light);border:2.5px solid var(--border);border-radius:14px;padding:1rem .75rem;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.82rem;font-weight:700;color:var(--mid);transition:all .25s;}
+.type-opt .to-e{font-size:1.8rem;display:block;margin-bottom:.4rem;}
+.type-opt:hover{border-color:var(--y);}
+.type-opt.s-veg{border-color:#2ec4b6;color:#2ec4b6;background:rgba(46,196,182,0.08);}
+.type-opt.s-nv{border-color:var(--ora);color:var(--ora);background:rgba(255,107,53,0.08);}
+.type-opt.s-mx{border-color:var(--y);color:var(--dark);background:var(--y3);}
+
+/* Photo upload */
+.photo-upload-zone{border:3px dashed var(--border);border-radius:18px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:all .3s;background:var(--light);position:relative;overflow:hidden;}
+.photo-upload-zone:hover{border-color:var(--y);background:var(--y3);}
+.photo-upload-zone.has-photo{border-color:var(--green2);background:rgba(6,214,160,0.06);}
+.puz-icon{font-size:3rem;margin-bottom:.75rem;display:block;animation:puzBounce 2s ease-in-out infinite;}
+@keyframes puzBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.puz-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:.25rem;}
+.puz-sub{font-size:.78rem;color:var(--mid);}
+.puz-btn{margin-top:.75rem;display:inline-block;background:var(--y);color:var(--ink);padding:.5rem 1.3rem;border-radius:50px;font-size:.8rem;font-weight:800;transition:all .2s;}
+.photo-upload-zone:hover .puz-btn{background:var(--ora);color:#fff;}
+.photo-preview{display:none;width:100%;border-radius:14px;max-height:200px;object-fit:cover;margin-top:.75rem;}
+.photo-preview.show{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.remove-photo{display:none;margin-top:.5rem;background:none;border:none;color:var(--red);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;}
+.remove-photo.show{display:inline-block;}
+#photoFileInput{display:none;}
+
+/* Cook time freshness indicator */
+.freshness-indicator{margin-top:.5rem;height:8px;border-radius:4px;background:var(--border);overflow:hidden;}
+.fi-bar{height:100%;border-radius:4px;transition:width .5s ease,background .5s ease;}
+.fi-label{font-size:.72rem;font-weight:700;margin-top:.25rem;}
+
+/* Nav btns in form */
+.form-nav-btns{display:flex;gap:.75rem;margin-top:1.5rem;}
+.btn-next{flex:1;background:var(--ora);color:#fff;border:none;padding:1rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:all .3s;box-shadow:0 6px 20px rgba(255,107,53,0.3);display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-next:hover{background:#e55a25;transform:translateY(-2px);box-shadow:0 10px 28px rgba(255,107,53,0.4);}
+.btn-back{flex:.45;background:var(--light);color:var(--mid);border:2px solid var(--border);padding:1rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-back:hover{border-color:var(--y);color:var(--ink);}
+.btn-submit{flex:1;background:linear-gradient(135deg,var(--y),var(--ora));color:var(--ink);border:none;padding:1rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:all .3s;box-shadow:0 6px 20px rgba(255,195,0,0.4);display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,107,53,0.4);}
+
+/* ══════ NGOs ══════ */
+.ngo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:2rem;}
+.ngo-card{background:var(--white);border:2px solid var(--y3);border-radius:16px;padding:1.1rem;display:flex;align-items:center;gap:.9rem;transition:all .3s;cursor:pointer;}
+.ngo-card:hover{border-color:var(--y);box-shadow:0 8px 28px rgba(255,195,0,0.2);transform:translateY(-3px);}
+.ngo-av{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.ngo-name{font-family:'Poppins',sans-serif;font-weight:700;font-size:.875rem;color:var(--ink);}
+.ngo-type{font-size:.75rem;color:var(--mid);}
+.ngo-dist{font-size:.73rem;font-weight:700;color:var(--green);margin-top:.2rem;}
+.ngo-verified{font-size:.63rem;font-weight:800;color:#fff;background:var(--green2);padding:.1rem .5rem;border-radius:50px;margin-top:.25rem;display:inline-block;}
+.ngo-online{width:9px;height:9px;background:var(--green2);border-radius:50%;margin-left:auto;box-shadow:0 0 8px var(--green2);flex-shrink:0;}
+
+/* ══════ TESTIMONIALS ══════ */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem;}
+.testi-card{background:var(--white);border:2px solid var(--y3);border-radius:20px;padding:1.75rem;transition:all .3s;}
+.testi-card:hover{box-shadow:0 12px 36px rgba(255,195,0,0.2);border-color:var(--y);transform:translateY(-4px);}
+.testi-stars{color:var(--y);font-size:1rem;margin-bottom:.75rem;letter-spacing:.1em;}
+.testi-q{font-size:.9rem;color:var(--ink);line-height:1.65;font-style:italic;margin-bottom:1.25rem;}
+.testi-author{display:flex;align-items:center;gap:.75rem;}
+.testi-av{width:42px;height:42px;border-radius:50%;background:var(--y3);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.testi-name{font-weight:800;font-size:.875rem;color:var(--ink);}
+.testi-role{font-size:.75rem;color:var(--mid);}
+
+/* ══════ AUTH PAGES ══════ */
+.auth-page{min-height:100vh;padding-top:70px;display:grid;grid-template-columns:1fr 1fr;}
+.auth-left{background:var(--y);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:3.5rem;}
+.auth-art-bg{position:absolute;inset:0;}
+.auth-left-content{position:relative;z-index:2;}
+.auth-quote{font-family:'Poppins',sans-serif;font-size:2rem;font-weight:800;color:var(--ink);line-height:1.2;margin-bottom:.75rem;}
+.auth-quote em{color:var(--ora);font-style:normal;}
+.auth-stats{display:flex;gap:2rem;margin-top:1.5rem;}
+.as-n{font-family:'Poppins',sans-serif;font-size:1.8rem;font-weight:900;color:var(--ora);}
+.as-l{font-size:.75rem;font-weight:700;color:var(--dark);opacity:.7;margin-top:.1rem;}
+
+.auth-right{background:var(--white);display:flex;align-items:center;justify-content:center;padding:2rem;}
+.auth-box{width:100%;max-width:420px;}
+.auth-logo{display:flex;align-items:center;gap:.5rem;margin-bottom:2rem;}
+.auth-h{font-family:'Poppins',sans-serif;font-size:1.9rem;font-weight:800;color:var(--ink);margin-bottom:.3rem;}
+.auth-sub{font-size:.9rem;color:var(--mid);margin-bottom:1.75rem;line-height:1.6;}
+.input-wrap{position:relative;}
+.iico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none;}
+.auth-input{width:100%;background:var(--light);border:2px solid var(--border);color:var(--ink);padding:.8rem 1rem .8rem 2.7rem;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;outline:none;transition:all .2s;}
+.auth-input:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,195,0,0.15);}
+.pw-eye{position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:.9rem;color:var(--mid);}
+.role-btns{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem;}
+.rb{background:var(--light);border:2.5px solid var(--border);color:var(--mid);padding:.9rem;border-radius:14px;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;transition:all .2s;}
+.rb .rb-ico{font-size:1.4rem;display:block;margin-bottom:.25rem;}
+.rb.sel{border-color:var(--y);color:var(--ink);background:var(--y3);}
+.divider{display:flex;align-items:center;gap:1rem;margin:1.25rem 0;color:var(--mid);font-size:.8rem;font-weight:700;}
+.divider::before,.divider::after{content:'';flex:1;height:1.5px;background:var(--border);}
+.btn-auth{width:100%;background:var(--ora);color:#fff;border:none;padding:1rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:all .3s;box-shadow:0 6px 20px rgba(255,107,53,0.3);display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.25rem;}
+.btn-auth:hover{background:#e55a25;transform:translateY(-2px);}
+.btn-google{width:100%;background:var(--light);color:var(--ink);border:2px solid var(--border);padding:1rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.6rem;}
+.btn-google:hover{border-color:var(--y);background:var(--y3);}
+.switch-link{text-align:center;margin-top:1.25rem;font-size:.875rem;color:var(--mid);}
+.switch-link a{color:var(--ora);font-weight:800;cursor:pointer;}
+.strength-bar{height:5px;background:var(--border);border-radius:3px;margin-top:.35rem;overflow:hidden;}
+.sf{height:100%;border-radius:3px;transition:width .3s,background .3s;}
+
+/* OTP */
+.otp-row{display:flex;gap:.6rem;justify-content:center;margin:1.5rem 0;}
+.otp-i{width:52px;height:62px;text-align:center;font-size:1.6rem;font-weight:800;background:var(--light);border:2.5px solid var(--border);border-radius:12px;font-family:'Poppins',sans-serif;color:var(--ink);outline:none;transition:all .2s;}
+.otp-i:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,195,0,0.15);}
+.otp-i.filled{border-color:var(--green2);background:rgba(6,214,160,0.08);}
+
+/* NGO Registration */
+.ngo-reg-wrap{max-width:780px;margin:0 auto;padding:5rem 2rem;}
+.vsteps{display:flex;margin-bottom:2.5rem;border:2px solid var(--y3);border-radius:14px;overflow:hidden;}
+.vs{flex:1;padding:.8rem .5rem;text-align:center;font-size:.75rem;font-weight:800;color:var(--mid);background:var(--light);border-right:2px solid var(--y3);transition:all .3s;}
+.vs:last-child{border-right:none;}
+.vs.done{background:rgba(6,214,160,0.1);color:var(--green2);}
+.vs.active{background:var(--y);color:var(--ink);}
+.vs-n{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:900;display:block;}
+.ngo-card-form{background:var(--white);border:2px solid var(--y3);border-radius:20px;padding:2.5rem;}
+.upload-zone{border:3px dashed var(--border);border-radius:14px;padding:1.75rem;text-align:center;cursor:pointer;transition:all .25s;background:var(--light);}
+.upload-zone:hover{border-color:var(--y);background:var(--y3);}
+.upload-zone .uz-ico{font-size:2rem;margin-bottom:.5rem;}
+.upload-zone .uz-t{font-weight:700;font-size:.875rem;color:var(--ink);}
+.upload-zone .uz-s{font-size:.75rem;color:var(--mid);margin-top:.2rem;}
+.uploaded-row{display:flex;align-items:center;gap:.75rem;background:rgba(6,214,160,0.08);border:1.5px solid rgba(6,214,160,0.3);border-radius:10px;padding:.65rem 1rem;margin-top:.5rem;}
+.check-row{display:flex;align-items:flex-start;gap:.75rem;background:var(--light);border-radius:12px;padding:.9rem 1rem;margin-bottom:.6rem;}
+.check-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--ora);flex-shrink:0;margin-top:2px;cursor:pointer;}
+.check-row label{font-size:.82rem;color:var(--mid);line-height:1.5;cursor:pointer;}
+.check-row label strong{color:var(--ink);}
+.otp-mini{display:flex;gap:.4rem;}
+.otp-mini input{width:38px;height:46px;text-align:center;font-size:1.2rem;font-weight:800;background:var(--light);border:2px solid var(--border);border-radius:10px;font-family:'Poppins',sans-serif;color:var(--ink);outline:none;transition:all .2s;}
+.otp-mini input:focus{border-color:var(--y);}
+.otp-mini input.filled{border-color:var(--green2);background:rgba(6,214,160,0.08);}
+.progress-ring-wrap{position:relative;width:90px;height:90px;margin:0 auto 1rem;}
+.pr-bg{fill:none;stroke:var(--border);stroke-width:7;}
+.pr-fill{fill:none;stroke:var(--green2);stroke-width:7;stroke-linecap:round;stroke-dasharray:252;stroke-dashoffset:252;transition:stroke-dashoffset .8s ease;}
+.pr-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:900;color:var(--green2);}
+
+/* ══════ MODAL ══════ */
+.overlay{position:fixed;inset:0;background:rgba(26,18,8,0.5);backdrop-filter:blur(8px);z-index:800;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .3s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border:2px solid var(--y3);border-radius:24px;max-width:500px;width:100%;padding:2.25rem;box-shadow:0 20px 60px rgba(0,0,0,0.2);transform:translateY(20px) scale(.97);transition:all .3s cubic-bezier(0.34,1.4,0.64,1);max-height:90vh;overflow-y:auto;}
+.overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.modal-title{font-family:'Poppins',sans-serif;font-size:1.35rem;font-weight:800;}
+.modal-x{width:34px;height:34px;border-radius:10px;background:var(--light);border:2px solid var(--border);color:var(--mid);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-x:hover{border-color:var(--red);color:var(--red);}
+.info-row{background:var(--light);border-radius:12px;padding:.85rem 1rem;margin-bottom:.6rem;display:flex;align-items:flex-start;gap:.75rem;}
+.ir-ico{font-size:1rem;flex-shrink:0;margin-top:1px;}
+.ir-l{font-size:.68rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.06em;}
+.ir-v{font-size:.875rem;font-weight:600;margin-top:.12rem;}
+.modal-btns{display:flex;gap:.75rem;margin-top:1.5rem;}
+.btn-conf{flex:2;background:var(--green2);color:#fff;border:none;padding:.9rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .25s;}
+.btn-conf:hover{background:#04b884;transform:translateY(-1px);}
+.btn-cancm{flex:1;background:var(--light);color:var(--mid);border:2px solid var(--border);padding:.9rem;border-radius:14px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-cancm:hover{border-color:var(--mid);}
+
+/* ══════ TOAST ══════ */
+.toast-wrap{position:fixed;bottom:2rem;right:2rem;z-index:900;display:flex;flex-direction:column;gap:.6rem;}
+.toast{background:var(--white);border:2px solid var(--y3);border-radius:16px;padding:1rem 1.25rem;min-width:300px;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,0.12);display:flex;gap:.8rem;align-items:flex-start;animation:toastIn .4s cubic-bezier(0.34,1.5,0.64,1) both;cursor:pointer;}
+.toast.ts{border-left:4px solid var(--green2);}
+.toast.ti{border-left:4px solid var(--y);}
+.toast.tout{animation:toastOut .3s ease forwards;}
+.t-ico{font-size:1.3rem;flex-shrink:0;}
+.t-title{font-weight:800;font-size:.87rem;color:var(--ink);}
+.t-msg{font-size:.78rem;color:var(--mid);margin-top:.1rem;line-height:1.4;}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px) scale(.9);}to{opacity:1;transform:translateX(0) scale(1);}}
+@keyframes toastOut{to{opacity:0;transform:translateX(30px) scale(.9);}}
+
+/* ══════ FOOTER ══════ */
+footer{background:var(--ink);padding:3.5rem 2.5rem 2rem;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:2rem;}
+.fl-logo{font-family:'Poppins',sans-serif;font-size:1.5rem;font-weight:900;color:var(--white);}
+.fl-logo span{color:var(--y);}
+.fl-tag{font-size:.85rem;color:rgba(255,255,255,0.4);margin-top:.5rem;line-height:1.6;max-width:240px;}
+.fc-title{font-size:.72rem;font-weight:800;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.9rem;}
+.fc-links{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
+.fc-links li a{font-size:.85rem;color:rgba(255,255,255,0.5);text-decoration:none;cursor:pointer;transition:color .2s;}
+.fc-links li a:hover{color:var(--y);}
+.footer-bot{grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.08);padding-top:1.5rem;margin-top:1rem;display:flex;justify-content:space-between;font-size:.78rem;color:rgba(255,255,255,0.3);}
+
+/* ══════ WAVE ══════ */
+.wave{width:100%;overflow:hidden;line-height:0;display:block;}
+.wave svg{display:block;}
+
+/* ══════ RESPONSIVE ══════ */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;}
+  .hero-right{display:none;}
+  .hero-left{padding:3rem 2rem;}
+  .auth-page{grid-template-columns:1fr;}
+  .auth-left{display:none;}
+  .steps-grid,.testi-grid{grid-template-columns:1fr 1fr;}
+  footer{grid-template-columns:1fr;}
+  .footer-bot{flex-direction:column;gap:.5rem;}
+}
+@media(max-width:600px){
+  nav{padding:0 1rem;}
+  .nav-location,.nav-search{display:none;}
+  .steps-grid,.testi-grid{grid-template-columns:1fr;}
+  .form-row,.form-row.three{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:repeat(3,1fr);}
+  .stats-row .stat-item:nth-child(n+4){display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="goPage('home')">
+    <div class="logo-icon">🍱</div>
+    <div class="logo-txt">feed<span>forward</span></div>
+  </div>
+  <div class="nav-location" onclick="toast('📍','Location','Using your current location: Srivilliputhur, Tamil Nadu','ti')">
+    📍 <span>Deliver to: <strong>Srivilliputhur, Tamil Nadu</strong></span>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="nav-search" onclick="goto('listings')">🔍 &nbsp;Search Food</div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="goto('listings')">Browse</button>
+    <button class="nav-btn" onclick="goto('ngos')">NGOs</button>
+    <div class="notif-btn" onclick="triggerNotifs()">🔔<span class="notif-dot" id="nDot"></span></div>
+    <button class="nav-btn-outline" onclick="goPage('login')" id="nLogin">Login</button>
+    <button class="nav-btn-fill" onclick="goPage('signup')" id="nSignup">Sign Up</button>
+    <div class="user-pill" id="uPill" style="display:none" onclick="doLogout()">
+      <div class="uav" id="uAv">P</div>
+      <span class="uname" id="uNm">User</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════════════ HOME PAGE ══════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-blob1"></div><div class="hero-blob2"></div><div class="hero-blob3"></div>
+    <div class="food-float ff1">🍛</div>
+    <div class="food-float ff2">🥗</div>
+    <div class="food-float ff3">🍗</div>
+    <div class="food-float ff4">🥘</div>
+
+    <div class="hero-left">
+      <div class="hero-tag">✨ Zero Hunger Initiative</div>
+      <h1 class="hero-h1">Are you <span>sharing?</span><br>Someone is waiting!</h1>
+      <p class="hero-sub">Turn leftover food into hope. Connect your surplus meals to orphanages & NGOs near you — in minutes, for free.</p>
+
+      <div class="hero-search-card">
+        <div class="search-tabs">
+          <button class="stab active" onclick="switchTab(this,'donate')">🍽 Donate Food</button>
+          <button class="stab inactive" onclick="switchTab(this,'claim')">🤝 Claim Pickup</button>
+        </div>
+        <div class="search-row">
+          <div class="search-input-wrap">
+            <span style="font-size:.95rem">📍</span>
+            <input id="heroAddr" placeholder="Enter your address…"/>
+          </div>
+          <button class="btn-find" onclick="heroAction()">🔍 Find Now</button>
+        </div>
+      </div>
+
+      <div class="hero-trust">
+        <div class="trust-avas">
+          <div class="trust-ava">😊</div><div class="trust-ava">🙏</div>
+          <div class="trust-ava">❤️</div><div class="trust-ava">🌟</div>
+        </div>
+        <div class="trust-txt"><strong>2,847+ meals</strong> shared across Tamil Nadu</div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-plate">
+        <div class="plate-ring">
+          <svg viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="190" cy="190" r="182" stroke="rgba(255,107,53,0.2)" stroke-width="2" stroke-dasharray="8 10"/>
+            <circle cx="190" cy="190" r="165" stroke="rgba(255,195,0,0.3)" stroke-width="1.5" stroke-dasharray="4 6"/>
+            <!-- Small icons around ring -->
+            <text x="175" y="12" font-size="18">🍛</text>
+            <text x="340" y="200" font-size="14">🥗</text>
+            <text x="175" y="378" font-size="16">🍗</text>
+            <text x="4" y="200" font-size="14">🥘</text>
+          </svg>
+        </div>
+        <div class="plate-center">🍲</div>
+        <div class="plate-badge pb1"><span>✅</span><div><div style="font-size:.68rem;color:var(--mid)">Just claimed</div><div style="font-weight:800;font-size:.82rem">Rice & Sambar</div></div></div>
+        <div class="plate-badge pb2"><div class="pb-dot" style="background:var(--green2);box-shadow:0 0 6px var(--green2)"></div><span style="font-weight:800;font-size:.82rem">6 NGOs Online</span></div>
+        <div class="plate-badge pb3"><span>🔔</span><div><div style="font-weight:800;font-size:.82rem">12 listings</div><div style="font-size:.68rem;color:var(--mid)">near you</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div style="display:flex;overflow:hidden">
+      <div class="marquee-inner">
+        <div class="mi"><span>🍛</span>Rice & Curry</div><div class="mi"><span>🍞</span>Fresh Bread</div>
+        <div class="mi"><span>🥗</span>Salads</div><div class="mi"><span>🍗</span>Biryani</div>
+        <div class="mi"><span>🥘</span>Dal & Roti</div><div class="mi"><span>🍰</span>Sweets</div>
+        <div class="mi"><span>🥙</span>Dosas</div><div class="mi"><span>🍲</span>Pongal</div>
+        <div class="mi"><span>🫓</span>Chapati</div><div class="mi"><span>🥣</span>Upma</div>
+        <div class="mi"><span>🍛</span>Rice & Curry</div><div class="mi"><span>🍞</span>Fresh Bread</div>
+        <div class="mi"><span>🥗</span>Salads</div><div class="mi"><span>🍗</span>Biryani</div>
+        <div class="mi"><span>🥘</span>Dal & Roti</div><div class="mi"><span>🍰</span>Sweets</div>
+        <div class="mi"><span>🥙</span>Dosas</div><div class="mi"><span>🍲</span>Pongal</div>
+        <div class="mi"><span>🫓</span>Chapati</div><div class="mi"><span>🥣</span>Upma</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-item"><div class="sn" id="sM">2,847</div><div class="sl">Meals Shared</div></div>
+    <div class="stat-item"><div class="sn">38</div><div class="sl">Partner NGOs</div></div>
+    <div class="stat-item"><div class="sn" id="sA">12</div><div class="sl">Active Now</div></div>
+    <div class="stat-item"><div class="sn">94%</div><div class="sl">Claim Rate</div></div>
+    <div class="stat-item"><div class="sn">6</div><div class="sl">Cities</div></div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="bg-light">
+    <div class="section">
+      <div class="sec-badge">🧭 Simple Process</div>
+      <h2 class="sec-h2">How FeedForward Works</h2>
+      <p class="sec-sub">From your kitchen to someone's plate — in four easy steps.</p>
+      <div class="steps-grid">
+        <div class="step-card" data-n="1"><div class="step-num">1</div><div class="step-ico-wrap">📝</div><div class="step-title">Post Surplus</div><div class="step-desc">Fill food details, quantity, address, cook time & upload a photo.</div></div>
+        <div class="step-card" data-n="2"><div class="step-num">2</div><div class="step-ico-wrap">🔔</div><div class="step-title">NGOs Notified</div><div class="step-desc">All registered orphanages & NGOs nearby get instant alerts.</div></div>
+        <div class="step-card" data-n="3"><div class="step-num">3</div><div class="step-ico-wrap">🤝</div><div class="step-title">Claim & Collect</div><div class="step-desc">An NGO confirms pickup — you both get notified.</div></div>
+        <div class="step-card" data-n="4"><div class="step-num">4</div><div class="step-ico-wrap">🌟</div><div class="step-title">Zero Waste</div><div class="step-desc">Food gets eaten, not wasted. Track your cumulative impact.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAVE -->
+  <div class="wave" style="background:var(--light)"><svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:70px;width:100%"><path d="M0,35 C360,70 1080,0 1440,35 L1440,70 L0,70 Z" fill="white"/></svg></div>
+
+  <!-- LISTINGS -->
+  <section class="bg-white" id="listings">
+    <div class="section">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+        <div><div class="sec-badge">🍱 Live Board</div><h2 class="sec-h2" style="margin-bottom:0">Available Right Now</h2></div>
+        <div style="display:flex;gap:.75rem">
+          <button onclick="gotoAuth('donate-wrap')" style="background:var(--ora);color:#fff;border:none;padding:.6rem 1.4rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(255,107,53,0.3);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">+ Donate Food</button>
+          <button onclick="refreshGrid()" style="background:var(--light);border:2px solid var(--border);color:var(--mid);padding:.6rem 1.2rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.borderColor='var(--y)';this.style.color='var(--ora)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--mid)'">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-lbl">Filter:</span>
+        <button class="chip active" onclick="setFilter(this,'all')">All</button>
+        <button class="chip" onclick="setFilter(this,'veg')">🥬 Veg</button>
+        <button class="chip" onclick="setFilter(this,'nonveg')">🍗 Non-Veg</button>
+        <button class="chip" onclick="setFilter(this,'mixed')">🍱 Mixed</button>
+        <button class="chip" onclick="setFilter(this,'urgent')">🚨 Urgent</button>
+      </div>
+      <div class="food-grid" id="foodGrid"></div>
+    </div>
+  </section>
+
+  <!-- WAVE 2 -->
+  <div class="wave" style="background:white"><svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:70px;width:100%;transform:scaleY(-1)"><path d="M0,35 C360,70 1080,0 1440,35 L1440,70 L0,70 Z" fill="var(--light)"/></svg></div>
+
+  <!-- DONATE FORM — MULTI-STEP -->
+  <div class="donate-bg" id="donate-wrap">
+    <div class="donate-wrap">
+      <div class="donate-h">
+        <div class="sec-badge">🍽 Share Food</div>
+        <h2 class="sec-h2">Post Your Leftover Food</h2>
+        <p class="sec-sub" style="margin:0 auto;text-align:center">Complete in 3 easy steps. Takes under 2 minutes.</p>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="step-progress" id="dProgress">
+        <div class="sp-step active" id="dsp1"><div class="sp-circle">1</div><div class="sp-lbl">Food Info</div></div>
+        <div class="sp-line" id="dl1"></div>
+        <div class="sp-step" id="dsp2"><div class="sp-circle">2</div><div class="sp-lbl">Photo & Time</div></div>
+        <div class="sp-line" id="dl2"></div>
+        <div class="sp-step" id="dsp3"><div class="sp-circle">3</div><div class="sp-lbl">Pickup Details</div></div>
+      </div>
+
+      <!-- STEP 1: Food Info -->
+      <div class="form-panel active" id="dp1">
+        <div class="form-panel-title">🍛 Tell us about the food</div>
+        <div class="form-panel-sub">Basic details about what you're donating.</div>
+        <div class="form-row">
+          <div class="fg"><label>Your Name *</label><input id="f1Name" placeholder="e.g. Priya Venkataraman"/></div>
+          <div class="fg"><label>Phone Number *</label><input id="f1Phone" type="tel" placeholder="+91 98765 43210"/></div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Food Name *</label><input id="f1Food" placeholder="e.g. Rice & Sambar, Chapati"/></div>
+          <div class="fg"><label>Serves (no. of people) *</label><input id="f1Qty" type="number" min="1" placeholder="e.g. 25"/></div>
+        </div>
+        <div class="fg" style="margin-bottom:1.25rem">
+          <label>Food Type *</label>
+          <div class="type-grid">
+            <button class="type-opt s-veg" id="tv" onclick="pickFType('veg')"><span class="to-e">🥬</span>Vegetarian</button>
+            <button class="type-opt" id="tnv" onclick="pickFType('nonveg')"><span class="to-e">🍗</span>Non-Veg</button>
+            <button class="type-opt" id="tmx" onclick="pickFType('mixed')"><span class="to-e">🍱</span>Mixed</button>
+          </div>
+        </div>
+        <div class="fg"><label>Description (optional)</label><textarea id="f1Desc" placeholder="Any notes — packaging, allergens, occasion, freshness…"></textarea></div>
+        <div class="form-nav-btns">
+          <button class="btn-next" onclick="dNext(1)">Continue: Add Photo & Time →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Photo & Cook Time -->
+      <div class="form-panel" id="dp2">
+        <div class="form-panel-title">📸 Photo & Preparation Time</div>
+        <div class="form-panel-sub">A photo helps NGOs trust the listing — and time cooked determines freshness.</div>
+
+        <div class="fg" style="margin-bottom:1.5rem">
+          <label>Food Photo (Recommended)</label>
+          <div class="photo-upload-zone" id="puz" onclick="document.getElementById('photoFileInput').click()">
+            <span class="puz-icon" id="puzIcon">📷</span>
+            <div class="puz-title">Click to upload a photo of your food</div>
+            <div class="puz-sub">JPG, PNG · Max 5MB · Clear shot of the food</div>
+            <div class="puz-btn">Choose Photo</div>
+            <img class="photo-preview" id="photoPreview" src="" alt="Food preview"/>
+          </div>
+          <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhoto(this)"/>
+          <button class="remove-photo" id="removePhotoBtn" onclick="clearPhoto()">✕ Remove photo</button>
+        </div>
+
+        <div class="form-row">
+          <div class="fg">
+            <label>Time Food Was Cooked *</label>
+            <input id="f2CookTime" type="time" oninput="updateFreshness()"/>
+            <div id="freshnessWrap" style="display:none">
+              <div class="freshness-indicator"><div class="fi-bar" id="fiBar"></div></div>
+              <div class="fi-label" id="fiLabel"></div>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Date Cooked</label>
+            <input id="f2CookDate" type="date" oninput="updateFreshness()"/>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="fg"><label>Pickup Available From *</label><input id="f2From" type="time"/></div>
+          <div class="fg"><label>Pickup Available Until *</label><input id="f2To" type="time"/></div>
+        </div>
+
+        <div class="form-nav-btns">
+          <button class="btn-back" onclick="dBack(2)">← Back</button>
+          <button class="btn-next" onclick="dNext(2)">Continue: Pickup Details →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Pickup -->
+      <div class="form-panel" id="dp3">
+        <div class="form-panel-title">📍 Pickup Details</div>
+        <div class="form-panel-sub">Where should NGOs come to collect the food?</div>
+        <div class="fg"><label>Full Pickup Address *</label><input id="f3Addr" placeholder="Street, Area, District, Pincode"/></div>
+        <div class="form-row">
+          <div class="fg">
+            <label>Nearest Landmark</label>
+            <input id="f3Land" placeholder="e.g. Near Gandhi Statue"/>
+          </div>
+          <div class="fg">
+            <label>Packaging</label>
+            <select id="f3Pack" class="no-icon" style="padding:.8rem 1rem;border-radius:12px;border:2px solid var(--border);background:var(--light);font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;color:var(--ink);outline:none">
+              <option value="">Select...</option>
+              <option>Steel containers</option>
+              <option>Disposable boxes</option>
+              <option>Open pots/pans</option>
+              <option>Plastic bags</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label>Special Instructions (optional)</label><textarea id="f3Notes" placeholder="e.g. Ring the bell at gate 2, food is on the doorstep…"></textarea></div>
+
+        <!-- Summary preview -->
+        <div id="donationSummary" style="background:var(--y3);border:2px solid var(--y);border-radius:16px;padding:1.25rem;margin-top:.5rem;display:none">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem">📋 Donation Summary</div>
+          <div id="summaryContent" style="font-size:.83rem;color:var(--dark);line-height:1.8"></div>
+        </div>
+
+        <div class="form-nav-btns">
+          <button class="btn-back" onclick="dBack(3)">← Back</button>
+          <button class="btn-submit" onclick="submitFood()">📢 Post & Notify All NGOs 🎉</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- WAVE 3 -->
+  <div class="wave" style="background:var(--light)"><svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:70px;width:100%"><path d="M0,35 C360,70 1080,0 1440,35 L1440,70 L0,70 Z" fill="white"/></svg></div>
+
+  <!-- NGOs -->
+  <section class="bg-white" id="ngos">
+    <div class="section">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem">
+        <div><div class="sec-badge">🏠 Partners</div><h2 class="sec-h2" style="margin-bottom:0">Registered Receivers</h2></div>
+        <button onclick="goPage('ngo-register')" style="background:var(--green2);color:#fff;border:none;padding:.6rem 1.4rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:.875rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(6,214,160,0.3);transition:all .2s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">🏠 Register NGO →</button>
+      </div>
+      <div class="ngo-grid" id="ngoGrid"></div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <div class="bg-light">
+    <div class="section">
+      <div class="sec-badge">💬 Stories</div>
+      <h2 class="sec-h2">What People Say</h2>
+      <div class="testi-grid">
+        <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-q">"We used to throw away so much food after events. Now within 20 minutes of posting, someone from a nearby orphanage comes to collect. Incredible."</div><div class="testi-author"><div class="testi-av">👩</div><div><div class="testi-name">Meenakshi R.</div><div class="testi-role">Home Donor, Srivilliputhur</div></div></div></div>
+        <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-q">"Children at our orphanage now get warm cooked meals from different families weekly. The real-time notifications make coordination so easy."</div><div class="testi-author"><div class="testi-av">👨</div><div><div class="testi-name">Brother Thomas</div><div class="testi-role">Sneha Orphanage, Manager</div></div></div></div>
+        <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-q">"Our hotel used to waste 30–40 kg daily. Since joining FeedForward, 100% of our surplus goes to verified NGOs. Changed our entire culture."</div><div class="testi-author"><div class="testi-av">👨‍🍳</div><div><div class="testi-name">Chef Arumugam</div><div class="testi-role">Hotel Abirami, Owner</div></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div><div class="fl-logo">feed<span>forward</span></div><div class="fl-tag">Turning surplus into sustenance — connecting generosity with need, one meal at a time.</div></div>
+    <div><div class="fc-title">Quick Links</div><ul class="fc-links"><li><a onclick="goto('listings')">Browse Food</a></li><li><a onclick="goto('donate-wrap')">Donate Food</a></li><li><a onclick="goto('ngos')">NGO Partners</a></li><li><a onclick="goPage('login')">Login</a></li></ul></div>
+    <div><div class="fc-title">Contact</div><ul class="fc-links"><li><a>feedforward@gmail.com</a></li><li><a>+91 98765 43210</a></li><li><a>Srivilliputhur, Tamil Nadu</a></li></ul></div>
+    <div class="footer-bot"><span>© 2026 FeedForward. Built to fight hunger.</span><span>Made with ❤️ in Tamil Nadu</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════ LOGIN PAGE ══════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-art-bg">
+        <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%">
+          <rect width="600" height="800" fill="#FFC300"/>
+          <circle cx="300" cy="200" r="200" fill="rgba(255,107,53,0.15)"/>
+          <circle cx="100" cy="500" r="150" fill="rgba(255,255,255,0.1)"/>
+          <circle cx="500" cy="600" r="120" fill="rgba(255,107,53,0.1)"/>
+          <text x="160" y="200" font-size="80" opacity=".12">🍛</text>
+          <text x="350" y="350" font-size="60" opacity=".1">🥗</text>
+          <text x="80" y="420" font-size="50" opacity=".1">🍗</text>
+          <text x="400" y="180" font-size="45" opacity=".1">🥘</text>
+        </svg>
+      </div>
+      <div class="auth-left-content">
+        <div class="auth-quote">Share a Meal,<br><em>Change a Life</em></div>
+        <div style="font-size:.9rem;color:var(--dark);opacity:.7;margin-top:.5rem">— FeedForward Community</div>
+        <div class="auth-stats">
+          <div><div class="as-n">2,847</div><div class="as-l">Meals Shared</div></div>
+          <div><div class="as-n">38</div><div class="as-l">NGO Partners</div></div>
+          <div><div class="as-n">94%</div><div class="as-l">Claim Rate</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-box">
+        <div class="auth-logo"><div class="logo-icon">🍱</div><div class="logo-txt">feed<span>forward</span></div></div>
+        <div class="auth-h">Welcome back 👋</div>
+        <div class="auth-sub">Sign in to post food, track donations, and help your community.</div>
+        <div class="fg"><label>Email Address</label><div class="input-wrap"><span class="iico">✉️</span><input class="auth-input" type="email" id="lEmail" placeholder="you@example.com"/></div></div>
+        <div class="fg" style="margin-bottom:.75rem"><label>Password</label><div class="input-wrap"><span class="iico">🔒</span><input class="auth-input" type="password" id="lPw" placeholder="Enter password"/><button class="pw-eye" onclick="tpw('lPw',this)">👁</button></div></div>
+        <div style="text-align:right;margin-bottom:1rem"><a style="font-size:.82rem;color:var(--ora);font-weight:700;cursor:pointer" onclick="toast('📧','Reset Sent','Check inbox for password reset link.','ti')">Forgot password?</a></div>
+        <button class="btn-auth" onclick="doLogin()">🍽 Sign In</button>
+        <div class="divider">or continue with</div>
+        <button class="btn-google" onclick="socialLogin()">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path d="M16.5 9.2c0-.5-.1-1.1-.2-1.6H9v3h4.2c-.2 1-.8 1.9-1.6 2.4v2h2.6c1.5-1.4 2.3-3.5 2.3-5.8z" fill="#4285F4"/><path d="M9 17c2.1 0 3.9-.7 5.2-1.9l-2.6-2c-.7.5-1.6.7-2.6.7-2 0-3.7-1.3-4.3-3.2H2v2c1.3 2.5 3.9 4.4 7 4.4z" fill="#34A853"/><path d="M4.7 10.6c-.2-.5-.3-1-.3-1.6s.1-1.1.3-1.6V5.4H2A8.1 8.1 0 0 0 1 9c0 1.3.3 2.5.9 3.6l2.8-2z" fill="#FBBC04"/><path d="M9 3.8c1.1 0 2.1.4 2.9 1.1l2.1-2.1C12.8 1.7 11 1 9 1 5.9 1 3.3 2.9 2 5.4l2.7 2c.6-1.8 2.3-3.2 4.3-3.2z" fill="#EA4335"/></svg>
+          Continue with Google
+        </button>
+        <div class="switch-link">Don't have an account? <a onclick="goPage('signup')">Sign up free →</a></div>
+        <div class="switch-link" style="margin-top:.5rem"><a onclick="goPage('home')">← Back to home</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SIGNUP PAGE ══════════════════════ -->
+<div class="page" id="page-signup">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-art-bg">
+        <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%">
+          <rect width="600" height="800" fill="#FFC300"/>
+          <circle cx="400" cy="300" r="220" fill="rgba(6,214,160,0.15)"/>
+          <circle cx="150" cy="600" r="160" fill="rgba(255,107,53,0.1)"/>
+          <text x="100" y="250" font-size="90" opacity=".1">🌱</text>
+          <text x="350" y="400" font-size="70" opacity=".1">🤝</text>
+          <text x="200" y="500" font-size="55" opacity=".1">❤️</text>
+        </svg>
+      </div>
+      <div class="auth-left-content">
+        <div class="auth-quote">Join the movement<br>to <em>End Hunger</em></div>
+        <div style="font-size:.9rem;color:var(--dark);opacity:.7;margin-top:.5rem">One leftover at a time</div>
+        <div class="auth-stats">
+          <div><div class="as-n">500+</div><div class="as-l">Donors</div></div>
+          <div><div class="as-n">38</div><div class="as-l">NGOs</div></div>
+          <div><div class="as-n">6</div><div class="as-l">Cities</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-box">
+        <div class="auth-logo"><div class="logo-icon">🍱</div><div class="logo-txt">feed<span>forward</span></div></div>
+        <div class="auth-h">Create Account ✨</div>
+        <div class="auth-sub">Join thousands sharing meals and fighting hunger.</div>
+        <div style="margin-bottom:1.25rem">
+          <div style="font-size:.72rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.6rem">I am a</div>
+          <div class="role-btns">
+            <button class="rb sel" id="rDonor" onclick="pickRole('donor')"><span class="rb-ico">🍽</span>Food Donor</button>
+            <button class="rb" id="rNgo" onclick="pickRole('ngo')"><span class="rb-ico">🏠</span>NGO / Orphanage</button>
+          </div>
+        </div>
+        <div class="fg"><label>Full Name *</label><div class="input-wrap"><span class="iico">👤</span><input class="auth-input" type="text" id="sName" placeholder="Your full name"/></div></div>
+        <div class="fg"><label>Email Address *</label><div class="input-wrap"><span class="iico">✉️</span><input class="auth-input" type="email" id="sEmail" placeholder="you@example.com"/></div></div>
+        <div class="fg"><label>Password *</label><div class="input-wrap"><span class="iico">🔒</span><input class="auth-input" type="password" id="sPw" placeholder="Min. 8 characters" oninput="chkStr(this)"/><button class="pw-eye" onclick="tpw('sPw',this)">👁</button></div><div class="strength-bar"><div class="sf" id="sf"></div></div></div>
+        <div class="fg" style="margin-bottom:1.25rem"><label>Confirm Password *</label><div class="input-wrap"><span class="iico">🔒</span><input class="auth-input" type="password" id="sPwC" placeholder="Repeat password"/></div></div>
+        <button class="btn-auth" onclick="doSignup()">✨ Create My Account</button>
+        <div class="divider">or</div>
+        <button class="btn-google" onclick="socialLogin()"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M16.5 9.2c0-.5-.1-1.1-.2-1.6H9v3h4.2c-.2 1-.8 1.9-1.6 2.4v2h2.6c1.5-1.4 2.3-3.5 2.3-5.8z" fill="#4285F4"/><path d="M9 17c2.1 0 3.9-.7 5.2-1.9l-2.6-2c-.7.5-1.6.7-2.6.7-2 0-3.7-1.3-4.3-3.2H2v2c1.3 2.5 3.9 4.4 7 4.4z" fill="#34A853"/><path d="M4.7 10.6c-.2-.5-.3-1-.3-1.6s.1-1.1.3-1.6V5.4H2A8.1 8.1 0 0 0 1 9c0 1.3.3 2.5.9 3.6l2.8-2z" fill="#FBBC04"/><path d="M9 3.8c1.1 0 2.1.4 2.9 1.1l2.1-2.1C12.8 1.7 11 1 9 1 5.9 1 3.3 2.9 2 5.4l2.7 2c.6-1.8 2.3-3.2 4.3-3.2z" fill="#EA4335"/></svg>Continue with Google</button>
+        <div class="switch-link">Already have an account? <a onclick="goPage('login')">Sign in →</a></div>
+        <div class="switch-link" style="margin-top:.5rem"><a onclick="goPage('home')">← Back to home</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ OTP PAGE ══════════════════════ -->
+<div class="page" id="page-otp">
+  <div class="auth-page">
+    <div class="auth-left">
+      <div class="auth-art-bg">
+        <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" style="position:absolute;inset:0;width:100%;height:100%">
+          <rect width="600" height="800" fill="#FFC300"/>
+          <rect x="150" y="260" width="300" height="200" rx="20" fill="rgba(255,107,53,0.2)" stroke="rgba(255,107,53,0.4)" stroke-width="2"/>
+          <path d="M150 280 L300 370 L450 280" fill="none" stroke="rgba(255,107,53,0.4)" stroke-width="2"/>
+          <path d="M280 160 Q300 148 320 160 L328 222 Q300 240 272 222 Z" fill="rgba(6,214,160,0.4)" stroke="rgba(6,214,160,0.6)" stroke-width="2"/>
+          <text x="293" y="208" font-size="18" fill="rgba(6,214,160,0.9)">✓</text>
+          <text x="90" y="160" font-size="30" opacity=".15">✦</text>
+          <text x="460" y="300" font-size="22" opacity=".15">✦</text>
+        </svg>
+      </div>
+      <div class="auth-left-content">
+        <div class="auth-quote">Your security<br>is our <em>priority</em></div>
+        <div style="font-size:.9rem;color:var(--dark);opacity:.7;margin-top:.5rem">Email verification keeps the community safe</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-box">
+        <div class="auth-logo"><div class="logo-icon">🍱</div><div class="logo-txt">feed<span>forward</span></div></div>
+        <div style="text-align:center">
+          <div style="font-size:3.5rem;margin-bottom:1rem;animation:logoBounce 2s ease-in-out infinite">📧</div>
+          <div class="auth-h">Check Your Email</div>
+          <div class="auth-sub">We sent a 6-digit code to <strong id="otpEmail">your email</strong></div>
+        </div>
+        <div class="otp-row">
+          <input class="otp-i" maxlength="1" id="o1" oninput="om(this,'o2')"/>
+          <input class="otp-i" maxlength="1" id="o2" oninput="om(this,'o3')" onkeydown="ob(event,this,'o1')"/>
+          <input class="otp-i" maxlength="1" id="o3" oninput="om(this,'o4')" onkeydown="ob(event,this,'o2')"/>
+          <input class="otp-i" maxlength="1" id="o4" oninput="om(this,'o5')" onkeydown="ob(event,this,'o3')"/>
+          <input class="otp-i" maxlength="1" id="o5" oninput="om(this,'o6')" onkeydown="ob(event,this,'o4')"/>
+          <input class="otp-i" maxlength="1" id="o6" oninput="om(this,'')" onkeydown="ob(event,this,'o5')"/>
+        </div>
+        <button class="btn-auth" style="background:var(--green2);box-shadow:0 6px 20px rgba(6,214,160,0.3)" onclick="doOtp()">✅ Verify & Continue</button>
+        <div class="switch-link" style="margin-top:1rem">Didn't get the code? <a onclick="toast('📧','Resent!','New OTP sent to your email.','ti')">Resend OTP</a></div>
+        <div class="switch-link" style="margin-top:.5rem"><a onclick="goPage('signup')">← Back</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ NGO REGISTER PAGE ══════════════════════ -->
+<div class="page" id="page-ngo-register">
+  <div style="padding-top:70px;min-height:100vh;background:var(--light)">
+    <div class="ngo-reg-wrap">
+      <div style="text-align:center;margin-bottom:2.5rem">
+        <div class="sec-badge">🏠 NGO Registration</div>
+        <h2 class="sec-h2">Register Your Organization</h2>
+        <p class="sec-sub" style="margin:0 auto;text-align:center;max-width:500px">Verified organizations receive instant food donation alerts. Review within 24–48 hours.</p>
+      </div>
+      <div class="vsteps">
+        <div class="vs active" id="vs1"><span class="vs-n">01</span>Basic Info</div>
+        <div class="vs" id="vs2"><span class="vs-n">02</span>Documents</div>
+        <div class="vs" id="vs3"><span class="vs-n">03</span>Verify</div>
+        <div class="vs" id="vs4"><span class="vs-n">04</span>Done!</div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="ns1" class="ngo-card-form">
+        <div class="form-panel-title" style="margin-bottom:.35rem">🏠 Organization Details</div>
+        <div class="form-panel-sub" style="margin-bottom:1.75rem">Tell us about your organization.</div>
+        <div class="form-row"><div class="fg"><label>Organization Name *</label><input id="nN" placeholder="e.g. Sneha Orphanage"/></div><div class="fg"><label>Registration No. *</label><input id="nR" placeholder="e.g. TN/2018/0123456"/></div></div>
+        <div class="form-row"><div class="fg"><label>Type *</label><select id="nT" style="padding:.8rem 1rem;border-radius:12px;border:2px solid var(--border);background:var(--light);font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;color:var(--ink);outline:none;width:100%"><option value="">Select...</option><option>Orphanage</option><option>Food NGO</option><option>Old Age Home</option><option>Children's Home</option><option>Community Kitchen</option></select></div><div class="fg"><label>Year Established</label><input id="nY" type="number" placeholder="e.g. 2005"/></div></div>
+        <div class="form-row"><div class="fg"><label>Contact Person *</label><input id="nC" placeholder="Full name"/></div><div class="fg"><label>Phone *</label><input id="nP" type="tel" placeholder="+91 98765 43210"/></div></div>
+        <div class="form-row"><div class="fg"><label>Email *</label><input id="nE" type="email" placeholder="org@example.com"/></div><div class="fg"><label>No. of Beneficiaries</label><input id="nB" type="number" placeholder="e.g. 50"/></div></div>
+        <div class="fg"><label>Full Address *</label><textarea id="nA" style="padding:.8rem 1rem;border-radius:12px;border:2px solid var(--border);background:var(--light);font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;color:var(--ink);outline:none;min-height:70px;width:100%;resize:vertical" placeholder="Street, area, district, pincode"></textarea></div>
+        <button class="btn-next" onclick="ngoStep(1)">Continue to Documents →</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="ns2" style="display:none" class="ngo-card-form">
+        <div class="form-panel-title" style="margin-bottom:.35rem">📄 Document Upload</div>
+        <div class="form-panel-sub" style="margin-bottom:1.75rem">Upload your documents for verification. Kept securely.</div>
+        <div style="display:grid;gap:1.25rem">
+          <div><div style="font-size:.73rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">Registration Certificate *</div><div class="upload-zone" onclick="fakeUp('doc1','uz1')" id="uz1"><div class="uz-ico">📄</div><div class="uz-t">Click to upload Registration Certificate</div><div class="uz-s">PDF, JPG or PNG · Max 5MB</div></div><div id="doc1" class="uploaded-row" style="display:none"><span>📄</span><span style="font-weight:700;font-size:.85rem;flex:1">registration_certificate.pdf</span><button onclick="remDoc('doc1','uz1')" style="background:none;border:none;cursor:pointer;color:var(--red);font-weight:700">✕</button></div></div>
+          <div><div style="font-size:.73rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">12A Tax Certificate</div><div class="upload-zone" onclick="fakeUp('doc2','uz2')" id="uz2"><div class="uz-ico">🧾</div><div class="uz-t">Click to upload 12A / Tax Exemption</div><div class="uz-s">PDF, JPG or PNG · Max 5MB</div></div><div id="doc2" class="uploaded-row" style="display:none"><span>🧾</span><span style="font-weight:700;font-size:.85rem;flex:1">tax_exemption_12a.pdf</span><button onclick="remDoc('doc2','uz2')" style="background:none;border:none;cursor:pointer;color:var(--red);font-weight:700">✕</button></div></div>
+          <div><div style="font-size:.73rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.5rem">Contact Person Photo ID *</div><div class="upload-zone" onclick="fakeUp('doc3','uz3')" id="uz3"><div class="uz-ico">🪪</div><div class="uz-t">Upload Aadhaar / PAN Card</div><div class="uz-s">JPG or PNG · Max 2MB</div></div><div id="doc3" class="uploaded-row" style="display:none"><span>🪪</span><span style="font-weight:700;font-size:.85rem;flex:1">photo_id.jpg</span><button onclick="remDoc('doc3','uz3')" style="background:none;border:none;cursor:pointer;color:var(--red);font-weight:700">✕</button></div></div>
+        </div>
+        <div class="form-nav-btns" style="margin-top:1.5rem">
+          <button class="btn-back" onclick="ngoBack(2)">← Back</button>
+          <button class="btn-next" onclick="ngoStep(2)">Continue to Verify →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="ns3" style="display:none" class="ngo-card-form">
+        <div class="form-panel-title" style="margin-bottom:.35rem">✅ Declarations & Email OTP</div>
+        <div class="form-panel-sub" style="margin-bottom:1.75rem">Agree to all terms and verify your email to submit.</div>
+        <div class="check-row"><input type="checkbox" id="dc1"/><label for="dc1"><strong>Legitimate Organization:</strong> Our org is registered and operates for non-profit purposes.</label></div>
+        <div class="check-row"><input type="checkbox" id="dc2"/><label for="dc2"><strong>Food Safety:</strong> We maintain proper food hygiene standards at all times.</label></div>
+        <div class="check-row"><input type="checkbox" id="dc3"/><label for="dc3"><strong>Accurate Info:</strong> All information provided is accurate and we'll notify of changes.</label></div>
+        <div class="check-row"><input type="checkbox" id="dc4"/><label for="dc4"><strong>Terms & Guidelines:</strong> We agree to FeedForward's <strong style="color:var(--ora)">Terms of Service</strong>.</label></div>
+        <div style="background:var(--y3);border:2px solid var(--y);border-radius:14px;padding:1.25rem;margin-top:1.25rem">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:.4rem">📧 Verify Email</div>
+          <div style="font-size:.82rem;color:var(--mid);margin-bottom:1rem">Send a 6-digit code to your registered email.</div>
+          <button onclick="sendNgoOtp()" style="background:var(--ora);color:#fff;border:none;padding:.55rem 1.3rem;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:800;cursor:pointer">Send OTP</button>
+          <div id="ngoOtpRow" style="display:none;margin-top:1rem">
+            <div style="font-size:.78rem;color:var(--mid);margin-bottom:.5rem">Enter the 6-digit code:</div>
+            <div class="otp-mini">
+              <input id="no1" maxlength="1" oninput="om(this,'no2')"/>
+              <input id="no2" maxlength="1" oninput="om(this,'no3')" onkeydown="ob(event,this,'no1')"/>
+              <input id="no3" maxlength="1" oninput="om(this,'no4')" onkeydown="ob(event,this,'no2')"/>
+              <input id="no4" maxlength="1" oninput="om(this,'no5')" onkeydown="ob(event,this,'no3')"/>
+              <input id="no5" maxlength="1" oninput="om(this,'no6')" onkeydown="ob(event,this,'no4')"/>
+              <input id="no6" maxlength="1" oninput="ngoOtpCheck()" onkeydown="ob(event,this,'no5')"/>
+            </div>
+          </div>
+        </div>
+        <div class="form-nav-btns" style="margin-top:1.5rem">
+          <button class="btn-back" onclick="ngoBack(3)">← Back</button>
+          <button class="btn-submit" onclick="ngoStep(3)">✅ Submit Application 🎉</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div id="ns4" style="display:none" class="ngo-card-form" style="text-align:center">
+        <div style="text-align:center;padding:1rem 0">
+          <div class="progress-ring-wrap"><svg width="90" height="90"><circle class="pr-bg" cx="45" cy="45" r="40"/><circle class="pr-fill" id="prf" cx="45" cy="45" r="40"/></svg><div class="pr-pct" id="prpct">0%</div></div>
+          <div style="font-size:3rem;margin-bottom:.75rem">🎉</div>
+          <div style="font-family:'Poppins',sans-serif;font-size:1.6rem;font-weight:800;color:var(--ink);margin-bottom:.75rem">Application Submitted!</div>
+          <p style="font-size:.9rem;color:var(--mid);max-width:420px;margin:0 auto 2rem;line-height:1.7">Our team will verify your documents within <strong>24–48 hours</strong> and send a confirmation email.</p>
+          <div style="background:rgba(6,214,160,0.08);border:2px solid rgba(6,214,160,0.25);border-radius:16px;padding:1.5rem;text-align:left;max-width:380px;margin:0 auto 2rem">
+            <div style="font-weight:800;font-size:.9rem;color:var(--green2);margin-bottom:1rem">✅ What happens next?</div>
+            <div style="display:flex;flex-direction:column;gap:.65rem">
+              <div style="display:flex;gap:.75rem;align-items:flex-start"><div style="background:var(--green2);color:#fff;border-radius:50%;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800">1</div><div style="font-size:.83rem;color:var(--mid)">Team reviews your documents</div></div>
+              <div style="display:flex;gap:.75rem;align-items:flex-start"><div style="background:var(--green2);color:#fff;border-radius:50%;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800">2</div><div style="font-size:.83rem;color:var(--mid)">Verification email within 24–48 hrs</div></div>
+              <div style="display:flex;gap:.75rem;align-items:flex-start"><div style="background:var(--green2);color:#fff;border-radius:50%;width:22px;height:22px;min-width:22px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800">3</div><div style="font-size:.83rem;color:var(--mid)">Account active — receive food alerts!</div></div>
+            </div>
+          </div>
+          <button class="btn-auth" style="max-width:260px;margin:0 auto" onclick="goPage('home')">🏠 Return to Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL ══════ -->
+<div class="overlay" id="overlay" onclick="maybeClose(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="mTitle">Details</div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div id="mBody"></div>
+    <div class="modal-btns">
+      <button class="btn-conf" id="mConf">✅ Confirm</button>
+      <button class="btn-cancm" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ TOASTS ══════ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ════ DATA ════
+const ngosData=[
+  {e:'🏠',name:'Sneha Orphanage',type:'Orphanage',dist:'1.2 km',bg:'rgba(255,195,0,0.12)',v:true},
+  {e:'🤲',name:'Serve Tamil Nadu',type:'Food NGO',dist:'0.8 km',bg:'rgba(6,214,160,0.1)',v:true},
+  {e:'🌸',name:'Anbagam Trust',type:"Children's Home",dist:'2.1 km',bg:'rgba(255,107,53,0.1)',v:true},
+  {e:'🌿',name:'Annai Care',type:'Old Age + Kids',dist:'3.4 km',bg:'rgba(255,195,0,0.1)',v:false},
+  {e:'⭐',name:'Green Hands NGO',type:'Food Rescue',dist:'1.9 km',bg:'rgba(46,196,182,0.1)',v:true},
+  {e:'🕊️',name:'Vidiyal Trust',type:'Orphanage',dist:'4.0 km',bg:'rgba(41,128,185,0.1)',v:true},
+];
+let listings=[
+  {id:1,e:'🍛',name:'Rice & Sambar',desc:'Freshly cooked South Indian thali.',donor:'Meenakshi Sundaram',phone:'98765 43210',addr:'12, Gandhi St, Srivilliputhur',qty:30,type:'veg',status:'fresh',from:'12:00',to:'15:00',cookTime:'10:30',posted:Date.now()-20*60000,claimed:false,photo:null},
+  {id:2,e:'🍞',name:'Bread & Poriyal',desc:'Birthday event leftovers, well-sealed.',donor:'Arumugam Catering',phone:'97654 32109',addr:'5, Anna Nagar, Srivilliputhur',qty:60,type:'veg',status:'fresh',from:'11:00',to:'14:00',cookTime:'09:00',posted:Date.now()-45*60000,claimed:false,photo:null},
+  {id:3,e:'🍗',name:'Chicken Biryani',desc:'Wedding function surplus. Sealed containers.',donor:'Hotel Abirami',phone:'95432 10987',addr:'88, Market Road, Srivilliputhur',qty:80,type:'nonveg',status:'urgent',from:'13:00',to:'16:00',cookTime:'12:00',posted:Date.now()-90*60000,claimed:false,photo:null},
+  {id:4,e:'🥗',name:'Veg Curry + Roti',desc:'Home-cooked surplus from family gathering.',donor:'Lakshmi Narayanan',phone:'94321 09876',addr:'3, Periyar Colony, Srivilliputhur',qty:15,type:'veg',status:'fresh',from:'14:00',to:'18:00',cookTime:'13:00',posted:Date.now()-10*60000,claimed:false,photo:null},
+  {id:5,e:'🥘',name:'Dal & Rice',desc:'Canteen surplus. Freshly made.',donor:'Star Canteen',phone:'93210 98765',addr:'7, Industrial Area, Srivilliputhur',qty:40,type:'mixed',status:'fresh',from:'13:30',to:'16:30',cookTime:'12:30',posted:Date.now()-5*60000,claimed:false,photo:null},
+];
+let fFilter='all', fType='veg', userRole='donor', currentUser=null, pendingSignup=null, pendingClaim=null, ngoOtpOk=false;
+let dStep=1, photoDataUrl=null;
+
+// ════ CURSOR ════
+const cur=document.getElementById('cur'),cring=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function anim(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;cring.style.left=rx+'px';cring.style.top=ry+'px';requestAnimationFrame(anim);})();
+document.addEventListener('mouseover',e=>{if(e.target.matches('button,a,[onclick],.food-card,.ngo-card')){cur.style.width='20px';cur.style.height='20px';cring.style.width='52px';cring.style.height='52px';}});
+document.addEventListener('mouseout',e=>{if(e.target.matches('button,a,[onclick],.food-card,.ngo-card')){cur.style.width='14px';cur.style.height='14px';cring.style.width='40px';cring.style.height='40px';}});
+
+// ════ NAV ════
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',scrollY>10));
+function updateNav(){
+  const nl=document.getElementById('nLogin'),ns=document.getElementById('nSignup'),up=document.getElementById('uPill');
+  if(currentUser){nl.style.display='none';ns.style.display='none';up.style.display='flex';document.getElementById('uNm').textContent=currentUser.name.split(' ')[0];document.getElementById('uAv').textContent=currentUser.name[0];}
+  else{nl.style.display='';ns.style.display='';up.style.display='none';}
+}
+function doLogout(){if(confirm('Sign out?')){currentUser=null;updateNav();toast('👋','Signed out','See you next time!','ti');}}
+
+// ════ PAGES ════
+function goPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const pg=document.getElementById('page-'+id);if(pg){pg.classList.add('active');window.scrollTo(0,0);}if(id==='home'){renderGrid();renderNGOs();}}
+function goto(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function gotoAuth(id){if(!currentUser){toast('🔒','Login Required','Please sign in to post food.','ti');setTimeout(()=>goPage('login'),600);}else{goto(id);}}
+
+// ════ HERO ════
+let heroMode='donate';
+function switchTab(el,mode){heroMode=mode;document.querySelectorAll('.stab').forEach(t=>{t.classList.remove('active');t.classList.add('inactive');});el.classList.add('active');el.classList.remove('inactive');}
+function heroAction(){const a=document.getElementById('heroAddr').value.trim();if(heroMode==='donate'){gotoAuth('donate-wrap');}else{goto('listings');}}
+
+// ════ AUTH ════
+function doLogin(){
+  const em=v('lEmail'),pw=v('lPw');
+  if(!em||!pw){toast('⚠️','Missing','Fill in email and password.','ti');return;}
+  if(!em.includes('@')){toast('⚠️','Invalid email','Check your email format.','ti');return;}
+  currentUser={name:em.split('@')[0].replace(/\./g,' ').replace(/\b\w/g,c=>c.toUpperCase()),email:em,role:userRole};
+  updateNav();toast('✅','Welcome back!',`Hi ${currentUser.name}! 👋`,'ts');goPage('home');
+}
+function doSignup(){
+  const nm=v('sName'),em=v('sEmail'),pw=v('sPw'),pc=v('sPwC');
+  if(!nm||!em||!pw){toast('⚠️','Missing','Fill all required fields.','ti');return;}
+  if(!em.includes('@')){toast('⚠️','Invalid email','Enter a valid email.','ti');return;}
+  if(pw.length<8){toast('⚠️','Weak password','Minimum 8 characters.','ti');return;}
+  if(pw!==pc){toast('⚠️','Mismatch','Passwords do not match.','ti');return;}
+  pendingSignup={name:nm,email:em,role:userRole};
+  document.getElementById('otpEmail').textContent=em;
+  toast('📧','OTP Sent!',`Verification code sent to ${em}`,'ti');goPage('otp');
+}
+function doOtp(){
+  const code=['o1','o2','o3','o4','o5','o6'].map(id=>g(id).value).join('');
+  if(code.length<6){toast('⚠️','Incomplete','Enter all 6 digits.','ti');return;}
+  if(pendingSignup){currentUser=pendingSignup;updateNav();}
+  toast('✅','Verified!','Account activated. Welcome!','ts');
+  if(pendingSignup?.role==='ngo'){goPage('ngo-register');}else{goPage('home');}
+}
+function socialLogin(){currentUser={name:'Google User',email:'user@gmail.com',role:userRole};updateNav();toast('✅','Signed in!','Connected with Google.','ts');goPage('home');}
+function pickRole(r){userRole=r;g('rDonor').classList.toggle('sel',r==='donor');g('rNgo').classList.toggle('sel',r==='ngo');}
+function tpw(id,btn){const i=g(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+function chkStr(inp){const vl=inp.value;let s=0;if(vl.length>=8)s++;if(/[A-Z]/.test(vl))s++;if(/[0-9]/.test(vl))s++;if(/[^a-zA-Z0-9]/.test(vl))s++;const c=['#e63946','#ff6b35','#ffc300','#06d6a0'];const sf=g('sf');if(vl){sf.style.width=(s*25)+'%';sf.style.background=c[s-1]||c[0];}else sf.style.width='0';}
+function om(el,nid){if(el.value&&nid){const n=g(nid);if(n)n.focus();}el.classList.toggle('filled',!!el.value);}
+function ob(e,el,pid){if(e.key==='Backspace'&&!el.value&&pid){const p=g(pid);if(p){p.focus();p.value='';p.classList.remove('filled');}}}
+
+// ════ DONATE MULTI-STEP ════
+function dNext(step){
+  if(step===1){
+    if(!v('f1Name')||!v('f1Food')||!v('f1Qty')){toast('⚠️','Missing','Name, food and quantity required.','ti');return;}
+  }
+  if(step===2){
+    if(!v('f2CookTime')){toast('⚠️','Cook time required','Please enter when the food was cooked.','ti');return;}
+    if(!v('f2From')||!v('f2To')){toast('⚠️','Pickup time required','Enter pickup start and end times.','ti');return;}
+  }
+  g('dp'+step).classList.remove('active');
+  g('dp'+(step+1)).classList.add('active');
+  dStep=step+1;
+  updateDProgress(dStep);
+  if(step+1===3) buildSummary();
+  goto('donate-wrap');
+}
+function dBack(step){
+  g('dp'+step).classList.remove('active');
+  g('dp'+(step-1)).classList.add('active');
+  dStep=step-1;
+  updateDProgress(dStep);
+  goto('donate-wrap');
+}
+function updateDProgress(s){
+  for(let i=1;i<=3;i++){
+    const sp=g('dsp'+i);
+    sp.className='sp-step'+(i<s?' done':i===s?' active':'');
+  }
+  if(g('dl1'))g('dl1').classList.toggle('done',s>1);
+  if(g('dl2'))g('dl2').classList.toggle('done',s>2);
+}
+function buildSummary(){
+  const sumEl=g('donationSummary'),sumC=g('summaryContent');
+  sumEl.style.display='block';
+  sumC.innerHTML=`🍽 <strong>${v('f1Food')}</strong> · Serves ~${v('f1Qty')} people<br>👤 ${v('f1Name')} · ${v('f1Phone')||'—'}<br>🕐 Cooked at: ${v('f2CookTime')||'—'} · Pickup: ${v('f2From')||'—'} – ${v('f2To')||'—'}<br>📍 ${v('f3Addr')||'(address in next step)'}<br>📦 ${g('f3Pack')?.value||'—'} · 📸 Photo: ${photoDataUrl?'✅ Added':'Not added'}`;
+}
+function submitFood(){
+  if(!currentUser){toast('🔒','Login Required','Please sign in first.','ti');setTimeout(()=>goPage('login'),600);return;}
+  if(!v('f3Addr')){toast('⚠️','Address required','Enter pickup address.','ti');return;}
+  const eMap={veg:'🥗',nonveg:'🍗',mixed:'🍱'};
+  listings.unshift({
+    id:Date.now(),e:eMap[fType],name:v('f1Food'),desc:v('f1Desc')||'Available for pickup.',
+    donor:v('f1Name'),phone:v('f1Phone'),addr:v('f3Addr'),qty:parseInt(v('f1Qty')),
+    type:fType,status:'fresh',from:v('f2From')||'12:00',to:v('f2To')||'18:00',
+    cookTime:v('f2CookTime')||'--:--',posted:Date.now(),claimed:false,photo:photoDataUrl
+  });
+  // Reset form
+  ['f1Name','f1Phone','f1Food','f1Qty','f1Desc','f2CookTime','f2CookDate','f2From','f2To','f3Addr','f3Land','f3Notes'].forEach(id=>{const el=g(id);if(el)el.value='';});
+  clearPhoto();pickFType('veg');
+  // Reset steps
+  for(let i=1;i<=3;i++){g('dp'+i).classList.remove('active');}
+  g('dp1').classList.add('active');dStep=1;updateDProgress(1);
+  g('donationSummary').style.display='none';
+  const sa=g('sA');if(sa)sa.textContent=parseInt(sa.textContent)+1;
+  fFilter='all';document.querySelectorAll('.chip')[0]?.click();
+  renderGrid();goto('listings');
+  toast('📢','Posted & Notified!',`${ngosData.length} NGOs alerted about "${v('f1Food')||'your food'}".`,'ts');
+  setTimeout(()=>toast('👀','Sneha Orphanage','Just viewed your listing!','ti'),2500);
+  setTimeout(()=>toast('✅','Serve Tamil Nadu','Confirmed pickup!','ts'),5000);
+}
+function pickFType(t){
+  fType=t;
+  g('tv').className='type-opt'+(t==='veg'?' s-veg':'');
+  g('tnv').className='type-opt'+(t==='nonveg'?' s-nv':'');
+  g('tmx').className='type-opt'+(t==='mixed'?' s-mx':'');
+}
+
+// ════ PHOTO UPLOAD ════
+function handlePhoto(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    photoDataUrl=e.target.result;
+    const prev=g('photoPreview');prev.src=photoDataUrl;prev.classList.add('show');
+    g('puz').classList.add('has-photo');
+    g('puzIcon').textContent='✅';
+    g('removePhotoBtn').classList.add('show');
+    toast('📸','Photo Added!','Food photo uploaded successfully.','ts');
+  };
+  reader.readAsDataURL(file);
+}
+function clearPhoto(){
+  photoDataUrl=null;
+  const prev=g('photoPreview');prev.src='';prev.classList.remove('show');
+  g('puz').classList.remove('has-photo');
+  g('puzIcon').textContent='📷';
+  g('removePhotoBtn').classList.remove('show');
+  g('photoFileInput').value='';
+}
+
+// ════ FRESHNESS ════
+function updateFreshness(){
+  const ct=v('f2CookTime'),cd=v('f2CookDate');
+  if(!ct){g('freshnessWrap').style.display='none';return;}
+  const now=new Date();
+  const cookDate=cd?new Date(cd):new Date();
+  const [h,m]=ct.split(':').map(Number);
+  cookDate.setHours(h,m,0,0);
+  const diffHrs=(now-cookDate)/3600000;
+  g('freshnessWrap').style.display='block';
+  const bar=g('fiBar'),lbl=g('fiLabel');
+  if(diffHrs<0){bar.style.width='100%';bar.style.background='#06d6a0';lbl.textContent='⏳ Not cooked yet?';lbl.style.color='var(--mid)';return;}
+  const fresh=Math.max(0,100-diffHrs*10);
+  bar.style.width=fresh+'%';
+  if(fresh>70){bar.style.background='#06d6a0';lbl.textContent='✅ Very fresh (cooked '+Math.round(diffHrs*10)/10+'h ago)';lbl.style.color='var(--green2)';}
+  else if(fresh>40){bar.style.background='#ffc300';lbl.textContent='⚠️ Moderately fresh ('+Math.round(diffHrs*10)/10+'h ago)';lbl.style.color='var(--dark)';}
+  else{bar.style.background='#e63946';lbl.textContent='🚨 Getting old ('+Math.round(diffHrs)+'h ago) — urgent pickup!';lbl.style.color='var(--red)';}
+}
+// Set default date to today
+document.getElementById('f2CookDate').valueAsDate=new Date();
+
+// ════ FOOD GRID ════
+function ago(ts){const m=Math.floor((Date.now()-ts)/60000);return m<60?m+'m ago':Math.floor(m/60)+'h ago';}
+function renderGrid(){
+  const gr=g('foodGrid');if(!gr)return;
+  let list=[...listings];
+  if(fFilter==='urgent')list=list.filter(f=>f.status==='urgent');
+  else if(fFilter!=='all')list=list.filter(f=>f.type===fFilter);
+  if(!list.length){gr.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:4rem;color:var(--mid)"><div style="font-size:3.5rem;opacity:.3;margin-bottom:1rem">🍽️</div><div style="font-weight:700">No listings in this category yet.</div></div>`;return;}
+  gr.innerHTML=list.map((f,i)=>`
+  <div class="food-card${f.claimed?' claimed':''}" id="fc${f.id}" style="animation-delay:${i*.07}s">
+    <div class="claimed-overlay"><div style="font-size:3rem">✅</div><div style="font-family:'Poppins',sans-serif;font-weight:800;color:var(--green2);margin-top:.25rem">Claimed!</div></div>
+    <div class="card-img">
+      ${f.photo?`<img class="card-img-photo" src="${f.photo}" alt="${f.name}"/><div class="card-img-overlay"></div>`:f.e}
+      <div class="card-badges">
+        <span class="badge ${f.status==='urgent'?'badge-urgent':'badge-fresh'}">${f.status==='urgent'?'🚨 URGENT':'✅ FRESH'}</span>
+        <span class="badge ${f.type==='veg'?'badge-veg':f.type==='nonveg'?'badge-nv':'badge-mixed'}">${f.type==='veg'?'🥬 VEG':f.type==='nonveg'?'🍗 NON-VEG':'🍱 MIXED'}</span>
+      </div>
+      <div class="card-time-ago">⏱ ${ago(f.posted)}</div>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${f.name}</div>
+      <div class="card-donor">👤 ${f.donor}</div>
+      <div class="card-meta-row">
+        <div class="meta-chip">🍽 ~${f.qty} servings</div>
+        <div class="meta-chip">🕐 ${f.from}–${f.to}</div>
+        ${f.cookTime&&f.cookTime!=='--:--'?`<div class="meta-chip">🍳 Cooked ${f.cookTime}</div>`:''}
+        <div class="meta-chip">📍 ${f.addr.split(',')[0]}</div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button class="btn-claim" onclick="startClaim(${f.id})" ${f.claimed?'disabled':''}>
+        ${f.claimed?'✅ Claimed':'🤝 Claim Pickup'}
+      </button>
+      <button class="btn-detail" onclick="viewDetails(${f.id})">👁</button>
+    </div>
+  </div>`).join('');
+}
+function setFilter(el,f){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');fFilter=f;renderGrid();}
+function refreshGrid(){renderGrid();toast('🔄','Refreshed','All listings up to date!','ti');}
+
+// ════ NGO GRID ════
+function renderNGOs(){
+  const gr=g('ngoGrid');if(!gr)return;
+  gr.innerHTML=ngosData.map(n=>`
+  <div class="ngo-card">
+    <div class="ngo-av" style="background:${n.bg}">${n.e}</div>
+    <div>
+      <div class="ngo-name">${n.name}</div>
+      <div class="ngo-type">${n.type}</div>
+      <div class="ngo-dist">📍 ${n.dist} away</div>
+      ${n.v?'<div class="ngo-verified">✓ Verified</div>':'<div style="font-size:.65rem;color:var(--mid);margin-top:.25rem;font-weight:700">⏳ Pending review</div>'}
+    </div>
+    <div class="ngo-online"></div>
+  </div>`).join('');
+}
+
+// ════ CLAIM ════
+function startClaim(id){
+  const f=listings.find(x=>x.id===id);if(!f||f.claimed)return;
+  if(!currentUser){toast('🔒','Login Required','Sign in to claim food.','ti');setTimeout(()=>goPage('login'),600);return;}
+  pendingClaim=f;
+  g('mTitle').textContent=`🤝 Claim: ${f.name}`;
+  g('mBody').innerHTML=`
+    ${f.photo?`<img src="${f.photo}" style="width:100%;height:160px;object-fit:cover;border-radius:14px;margin-bottom:1rem" alt="Food"/>`:`<div style="text-align:center;font-size:4rem;background:var(--light);border-radius:14px;padding:1rem;margin-bottom:1rem">${f.e}</div>`}
+    <p style="font-size:.84rem;color:var(--mid);margin-bottom:1rem">Confirm your details to claim this donation.</p>
+    <div class="info-row"><div class="ir-ico">🍱</div><div><div class="ir-l">Food</div><div class="ir-v">${f.name} — serves ~${f.qty}</div></div></div>
+    <div class="info-row"><div class="ir-ico">🍳</div><div><div class="ir-l">Cooked At</div><div class="ir-v">${f.cookTime||'—'}</div></div></div>
+    <div class="info-row"><div class="ir-ico">📍</div><div><div class="ir-l">Pickup Address</div><div class="ir-v">${f.addr}</div></div></div>
+    <div class="info-row"><div class="ir-ico">🕐</div><div><div class="ir-l">Pickup Window</div><div class="ir-v">${f.from} – ${f.to}</div></div></div>
+    <div class="info-row"><div class="ir-ico">📞</div><div><div class="ir-l">Donor</div><div class="ir-v">${f.donor} · ${f.phone}</div></div></div>
+    <div style="margin-top:.75rem"><label style="font-size:.72rem;font-weight:800;color:var(--mid);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:.4rem">Your Organization</label><input type="text" id="claimOrg" placeholder="e.g. Sneha Orphanage" value="${currentUser?.name||''}" style="width:100%;background:var(--light);border:2px solid var(--border);color:var(--ink);padding:.8rem 1rem;border-radius:12px;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:600;outline:none"/></div>`;
+  g('mConf').textContent='✅ Confirm Pickup';
+  g('mConf').onclick=confirmClaim;
+  openModal();
+}
+function confirmClaim(){
+  const org=v('claimOrg');if(!org){toast('⚠️','Required','Enter your organization name.','ti');return;}
+  pendingClaim.claimed=true;closeModal();renderGrid();
+  const sm=g('sM');if(sm)sm.textContent=(parseInt(sm.textContent.replace(',',''))+pendingClaim.qty).toLocaleString();
+  toast('✅','Pickup Confirmed!',`${org} will collect "${pendingClaim.name}" from ${pendingClaim.addr}.`,'ts');
+}
+function viewDetails(id){
+  const f=listings.find(x=>x.id===id);if(!f)return;
+  g('mTitle').textContent=f.name;
+  g('mBody').innerHTML=`
+    ${f.photo?`<img src="${f.photo}" style="width:100%;height:180px;object-fit:cover;border-radius:14px;margin-bottom:1rem" alt="${f.name}"/>`:`<div style="text-align:center;font-size:4.5rem;background:var(--light);border-radius:14px;padding:1.5rem;margin-bottom:1rem">${f.e}</div>`}
+    <div class="info-row"><div class="ir-ico">👤</div><div><div class="ir-l">Donor</div><div class="ir-v">${f.donor} · ${f.phone}</div></div></div>
+    <div class="info-row"><div class="ir-ico">🍳</div><div><div class="ir-l">Time Cooked</div><div class="ir-v">${f.cookTime||'—'}</div></div></div>
+    <div class="info-row"><div class="ir-ico">📍</div><div><div class="ir-l">Address</div><div class="ir-v">${f.addr}</div></div></div>
+    <div class="info-row"><div class="ir-ico">🍽</div><div><div class="ir-l">Quantity</div><div class="ir-v">Serves ~${f.qty} people</div></div></div>
+    <div class="info-row"><div class="ir-ico">🕐</div><div><div class="ir-l">Pickup Window</div><div class="ir-v">${f.from} – ${f.to}</div></div></div>
+    <div class="info-row"><div class="ir-ico">ℹ️</div><div><div class="ir-l">Description</div><div class="ir-v">${f.desc}</div></div></div>`;
+  g('mConf').textContent='🤝 Claim This Food';
+  g('mConf').onclick=()=>{closeModal();startClaim(f.id);};
+  openModal();
+}
+
+// ════ NGO STEPS ════
+let nStep=1;
+function ngoStep(s){
+  if(s===1){if(!v('nN')||!v('nR')||!v('nC')||!v('nP')||!v('nE')||!v('nA')){toast('⚠️','Missing','Fill all required fields.','ti');return;}}
+  if(s===3){
+    const ok=['dc1','dc2','dc3','dc4'].every(id=>g(id)?.checked);
+    if(!ok){toast('⚠️','Declarations','Agree to all terms.','ti');return;}
+    if(!ngoOtpOk){toast('⚠️','Email not verified','Please complete the OTP verification.','ti');return;}
+  }
+  g('ns'+s).style.display='none';
+  g('ns'+(s+1)).style.display='block';
+  nStep=s+1;updateVSteps(nStep);
+  if(s+1===4)animProgress();
+  window.scrollTo(0,200);
+}
+function ngoBack(s){g('ns'+s).style.display='none';g('ns'+(s-1)).style.display='block';nStep=s-1;updateVSteps(nStep);window.scrollTo(0,200);}
+function updateVSteps(a){for(let i=1;i<=4;i++){const el=g('vs'+i);el.className='vs'+(i<a?' done':i===a?' active':'');}}
+function sendNgoOtp(){g('ngoOtpRow').style.display='block';toast('📧','OTP Sent!','Check your registered email.','ti');}
+function ngoOtpCheck(){
+  const code=['no1','no2','no3','no4','no5','no6'].map(id=>{const el=g(id);return el?el.value:'';}).join('');
+  if(code.length===6){ngoOtpOk=true;toast('✅','Email Verified!','OTP confirmed. You can submit now.','ts');}
+}
+['no1','no2','no3','no4','no5','no6'].forEach(id=>{setTimeout(()=>{const el=g(id);if(el){el.addEventListener('input',()=>{el.classList.toggle('filled',!!el.value);ngoOtpCheck();});el.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!el.value){const ids=['no1','no2','no3','no4','no5','no6'];const i=ids.indexOf(id);if(i>0){const p=g(ids[i-1]);if(p){p.focus();p.value='';p.classList.remove('filled');}}}});}},200);});
+function animProgress(){
+  let p=0;const fill=g('prf'),pct=g('prpct');
+  const iv=setInterval(()=>{p+=2;const offset=252-(252*p/100);fill.style.strokeDashoffset=offset;pct.textContent=Math.min(p,100)+'%';if(p>=100)clearInterval(iv);},20);
+}
+function fakeUp(docId,uzId){setTimeout(()=>{g(docId).style.display='flex';g(uzId).style.display='none';toast('📎','Uploaded!','Document attached.','ts');},500);}
+function remDoc(docId,uzId){g(docId).style.display='none';g(uzId).style.display='block';}
+
+// ════ MODAL ════
+function openModal(){g('overlay').classList.add('open');}
+function closeModal(){g('overlay').classList.remove('open');}
+function maybeClose(e){if(e.target===g('overlay'))closeModal();}
+
+// ════ TOAST ════
+function toast(ico,title,msg,type='ti'){
+  const wrap=g('toastWrap');
+  const el=document.createElement('div');
+  el.className=`toast ${type==='ts'?'ts':'ti'}`;
+  el.innerHTML=`<div class="t-ico">${ico}</div><div><div class="t-title">${title}</div><div class="t-msg">${msg}</div></div>`;
+  el.onclick=()=>{el.classList.add('tout');setTimeout(()=>el.remove(),300);};
+  wrap.appendChild(el);
+  setTimeout(()=>{el.classList.add('tout');setTimeout(()=>el.remove(),300);},5000);
+}
+function triggerNotifs(){
+  toast('🔔','New Listing!','Hotel Abirami posted "Chicken Biryani" — 80 servings available!','ti');
+  setTimeout(()=>toast('✅','Claimed!','Anbagam Trust collected Rice & Sambar from Gandhi St.','ts'),700);
+  g('nDot').style.display='none';
+}
+
+// ════ UTILS ════
+function g(id){return document.getElementById(id);}
+function v(id){const el=g(id);return el?el.value.trim():'';}
+
+// ════ INIT ════
+renderGrid();renderNGOs();
+setTimeout(()=>toast('🔔','New listing nearby!','Arumugam Catering just posted 60 servings of Bread & Poriyal.','ti'),1800);
+</script>
+</body>
+</html>
